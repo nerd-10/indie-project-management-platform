@@ -38,7 +38,7 @@
     </section>
 
       <section id="login-section" class="panel" aria-labelledby="login-title">
-        <h2 id="login-title">Welcome back</h2>
+        <h2 id="login-title">Welcome</h2>
         <form id="login-form">
           <label for="login-email">Email</label>
           <input type="email" 
@@ -48,7 +48,6 @@
           autocomplete="username"
           required
           >
-
           <label for="login-password">Password</label>
           <input type="password" 
           id="login-password"
@@ -60,12 +59,50 @@
           <p id="login-error" class="error-message" role="alert" hidden></p>
           <button type="submit" id="login-submit">Login</button>
         </form>
+        <p id="login-success" role="status" hidden></p>
         <p>Don't have an account?
           <a href="#" id="show-register">Create an account</a></p>
       </section>
       <section id="dashboard-section" class="panel" aria-labelledby="welcome-message" hidden>
         <h2 id="welcome-message">Welcome</h2>
         <button id="logout-button" type="button">Logout</button>
+      </section>
+
+      <section id="register-section" hidden>
+        <h2 id="register-title">Welcome! Create an Account</h2>
+        <form id="register-form">
+          <label for="register-name">Display Name</label>
+          <input type="text"
+          id="register-name"
+          name="display_name"
+          maxlength="100"
+          autocomplete="name"
+          required
+          >
+          <label for="register-email">Email</label>
+          <input type="email"
+          id="register-email"
+          name="email"
+          maxlength="254"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required
+          >
+          <label for="register-password">Password</label>
+          <input type="password"
+          id="register-password"
+          name="password"
+          minlength="15"
+          maxlength="128"
+          placeholder="Enter your password"
+          autocomplete="new-password"
+          required
+          >
+          <button type="submit" id="register-submit">Register User</button>
+        </form>
+        <p id="register-success" role="status" hidden></p>
+        <p>Already have an account?
+        <a href="#" id="show-login">Login</a></p>
       </section>
     </main>
     <footer class="site-footer">
