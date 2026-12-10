@@ -63,8 +63,55 @@
         <p>Don't have an account?
           <a href="#" id="show-register">Create an account</a></p>
       </section>
+      
       <section id="dashboard-section" class="panel" aria-labelledby="welcome-message" hidden>
-        <h2 id="welcome-message">Welcome</h2>
+        <div>
+          <h2 id="welcome-message">Welcome</h2>
+        </div>
+        <section id="projects-section" aria-labelledby="projects-title">
+          <h2 id="projects-title">Your Projects</h2>
+          <form id="project-form">
+            <div class="form-group">
+              <label for="project-name">Project Name</label>
+              <input
+              type="text"
+              id="project-name"
+              name="name"
+              maxlength="150"
+              required
+              placeholder="Enter project name"
+              >
+            </div>
+            <div class="form-group">
+              <label for="project-description">Description</label>
+              <textarea
+              id="project-description" name="description" placeholder="Decribe your project"></textarea>
+            </div>
+            <p id="project-form-error" class="error-message" role="alert" hidden></p>
+            <p id="project-form-success" role="status" hidden></p>
+            <button id="project-submit" type="submit">Create Project</button>
+          </form>
+          <p id="projects-loading" role="status" hidden>Loading projects...</p>
+          <p id="projects-error" class="error-message" role="alert" hidden></p>
+          <p id="projects-empty" hidden>You don't have any projects yet.</p>
+          <div id="projects-list"></div>
+        </section>
+        <section id="project-details-section" hidden aria-labelledby="project-details-title">
+          <button id="back-to-projects" type="button">&larr; Back to Projects</button>
+          <h2 id="project-details-title">Project Details</h2>
+          <h3 id="detail-project-name"></h3>
+
+          <p id="detail-project-description"></p>
+          <dl>
+            <dt>Project ID</dt>
+            <dd id="detail-project-id"></dd>
+            <dt>Created</dt>
+            <dd id="detail-project-created"></dd>
+            <dt>Last Updated</dt>
+            <dd id="detail-project-updated"></dd>
+          </dl>
+          <p id="project-details-error" class="error-message" role="alert" hidden></p>
+        </section>
         <button id="logout-button" type="button">Logout</button>
       </section>
 

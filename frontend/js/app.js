@@ -1,4 +1,4 @@
-import { checkHealth } from "./api.js";
+import { checkHealth, request } from "./api.js";
 import { login, logout, register } from "./auth.js";
 
 const statusText = document.querySelector("#connection-status");
@@ -24,6 +24,25 @@ const registerError = document.querySelector("#register-error");
 const registerSubmit = document.querySelector("#register-submit");
 const showRegister = document.querySelector("#show-register");
 const showLogin = document.querySelector("#show-login");
+const projectsLoading = document.querySelector("#projects-loading");
+const projectsError = document.querySelector("#projects-error");
+const projectsEmpty = document.querySelector("#projects-empty");
+const projectsList = document.querySelector("#projects-list");
+const projectForm = document.querySelector("#project-form");
+const projectName = document.querySelector("#project-name");
+const projectDescription = document.querySelector("#project-description");
+const projectSubmit = document.querySelector("#project-submit");
+const projectFormError = document.querySelector("#project-form-error");
+const projectFormSuccess = document.querySelector("#project-form-success");
+const projectsSection = document.querySelector("#projects-section");
+const projectDetailsSection = document.querySelector("#project-details-section");
+const backToProjects = document.querySelector("#back-to-projects");
+const detailProjectName = document.querySelector("#detail-project-name");
+const detailProjectDescription = document.querySelector("#detail-project-description");
+const detailProjectId = document.querySelector("#detail-project-id");
+const detailProjectCreated = document.querySelector("#detail-project-created");
+const detailProjectUpdated = document.querySelector("#detail-project-updated");
+const projectDetailsError = document.querySelector("#project-details-error");
 
 loginForm.addEventListener("submit", async(event)=> {
   event.preventDefault();
@@ -41,6 +60,8 @@ loginForm.addEventListener("submit", async(event)=> {
   welcomeMessage.textContent = `Welcome, ${user.display_name}!`;
   loginSection.hidden = true;
   dashboardSection.hidden = false;
+  console.log("Login successful. About to load projects.");
+  await loadProjects();
   } catch (error){
     loginError.textContent = error.message;
     loginError.hidden = false;
@@ -80,6 +101,122 @@ registerForm.addEventListener("submit", async(event) => {
   }
 })
 
+async function loadProjects() {
+  console.log("1. loadProjects started");
+
+  projectsSection.hidden = false;
+  projectDetailsSection.hidden = true;
+  projectsLoading.hidden = false;
+  projectsError.hidden = true;
+  projectsEmpty.hidden = true;
+  projectsList.replaceChildren();
+
+
+  try {
+    console.log("2. Sending projects request");
+
+    const result = await request("/api/v1/projects?limit=20&offset=0");
+
+    console.log("3. Projects API response:", result);
+
+    if (!result || !Array.isArray(result.items)) {
+      throw new Error("Unexpected projects API response format");
+    }
+
+    if (result.items.length === 0) {
+      console.log("4. No projects found");
+      projectsEmpty.hidden = false;
+      return;
+    }
+
+    for (const project of result.items) {
+      const projectElement = document.createElement("article");
+      const projectNameButton = document.createElement("button");
+      const projectDescription = document.createElement("p");
+
+      projectNameButton.type = "button"
+      projectNameButton.textContent = project.name;
+      projectNameButton.addEventListener("click", () => {
+        openProjectDetails(project.id);
+      });
+      projectDescription.textContent =
+        project.description || "No description provided.";
+
+      projectElement.append(projectNameButton, projectDescription);
+      projectsList.append(projectElement);
+    }
+
+    console.log("4. Projects rendered");
+  } catch (error) {
+    console.error("Projects loading failed:", error);
+    projectsError.textContent = error.message;
+    projectsError.hidden = false;
+  } finally {
+    projectsLoading.hidden = true;
+    console.log("5. Projects loading finished");
+  }
+}
+
+async function openProjectDetails(projectID) {
+  projectDetailsError.hidden = true;
+  //clear details from any previously selected proejcts
+  detailProjectName.textContent = "";
+  detailProjectDescription.textContent = "";
+  detailProjectId.textContent = "";
+  detailProjectCreated.textContent = "";
+  detailProjectUpdated.textContent = "";
+
+  projectsSection.hidden = true;
+  projectDetailsSection.hidden = false;
+
+  try {
+    const project = await request(`/api/v1/projects/${projectID}`);
+    
+    detailProjectName.textContent = project.name;
+    detailProjectDescription.textContent = project.description || "No description is provided";
+    detailProjectId.textContent = project.id;
+    detailProjectCreated.textContent = new Date(project.created_at).toLocaleString();
+    detailProjectUpdated.textContent = new Date(project.updated_at).toLocaleString();
+  } catch (error){
+    projectDetailsError.textContent = error.message;
+    projectDetailsError.hidden = false;
+  }
+}
+
+projectForm.addEventListener("submit", async(event)=> {
+  console.log("CREATE PROJECT FORM SUBMITTED");
+  event.preventDefault();
+
+  projectFormError.hidden = true;
+  projectFormSuccess.hidden = true;
+
+  projectSubmit.disabled = true;
+  projectSubmit.textContent = "Creating Project....";
+
+  const name = projectName.value.trim();
+  const description = projectDescription.value.trim();
+
+  try{
+    await request("/api/v1/projects",{
+      method: "POST",
+      body:{
+        name: name,
+        description: description || null,
+      },
+  });
+    projectForm.reset();
+    projectFormSuccess.textContent = "Project created successfully!";
+    projectFormSuccess.hidden = false;
+    await loadProjects();
+  }catch (error){
+    projectFormError.textContent = error.message;
+    projectFormError.hidden = false;
+  }finally{
+    projectSubmit.disabled = false;
+    projectSubmit.textContent = "Create Project";
+  }
+});
+
 logoutButton.addEventListener("click", () => {
   logout();
 
@@ -90,7 +227,7 @@ logoutButton.addEventListener("click", () => {
   dashboardSection.hidden = true;
   loginSection.hidden = false;
 });
-
+//for create account
 showRegister.addEventListener("click", (event) => {
   event.preventDefault();
   loginForm.reset()
@@ -100,6 +237,7 @@ showRegister.addEventListener("click", (event) => {
   registerSection.hidden = false;
   registerError.hidden = true;
 });
+//for login
 showLogin.addEventListener("click", (event) => {
   event.preventDefault();
   registerForm.reset()
@@ -107,6 +245,14 @@ showLogin.addEventListener("click", (event) => {
   registerSection.hidden = true;
   loginSection.hidden = false;
 })
+
+//back to projects
+backToProjects.addEventListener("click", () => {
+  projectDetailsSection.hidden = true;
+  projectsSection.hidden = false;
+  projectDetailsError.hidden = true;
+});
+
 async function verifyConnection() {
   retryButton.disabled = true;
   errorMessage.hidden = true;
