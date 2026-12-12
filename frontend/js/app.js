@@ -43,6 +43,24 @@ const detailProjectId = document.querySelector("#detail-project-id");
 const detailProjectCreated = document.querySelector("#detail-project-created");
 const detailProjectUpdated = document.querySelector("#detail-project-updated");
 const projectDetailsError = document.querySelector("#project-details-error");
+const editProjectButton = document.querySelector("#edit-project-button");
+const editProjectForm = document.querySelector("#edit-project-form");
+const editProjectName = document.querySelector("#edit-project-name");
+const editProjectDescription = document.querySelector("#edit-project-description");
+const editProjectError = document.querySelector("#edit-project-error");
+const editProjectSuccess = document.querySelector("#edit-project-success");
+const editProjectSubmit = document.querySelector("#edit-project-submit");
+const cancelEditProject = document.querySelector("#cancel-edit-project");
+const deleteProjectButton = document.querySelector("#delete-project-button");
+const projectsPagination = document.querySelector("#projects-pagination");
+const previousProjectsButton = document.querySelector("#previous-projects");
+const nextProjectsButton = document.querySelector("#next-projects");
+const projectsPageInfo = document.querySelector("#projects-page-info")
+
+let selectedProjectId = null;
+const PROJECTS_PER_PAGE = 20;
+let currentOffset = 0;
+let hasMoreProjects = false;
 
 loginForm.addEventListener("submit", async(event)=> {
   event.preventDefault();
@@ -101,31 +119,39 @@ registerForm.addEventListener("submit", async(event) => {
   }
 })
 
+//this brings all the projects of the user
 async function loadProjects() {
   console.log("1. loadProjects started");
-
   projectsSection.hidden = false;
   projectDetailsSection.hidden = true;
   projectsLoading.hidden = false;
   projectsError.hidden = true;
   projectsEmpty.hidden = true;
   projectsList.replaceChildren();
-
-
   try {
     console.log("2. Sending projects request");
 
-    const result = await request("/api/v1/projects?limit=20&offset=0");
+    const result = await request(`/api/v1/projects?limit=${PROJECTS_PER_PAGE}&offset=${currentOffset}`);
 
     console.log("3. Projects API response:", result);
-
+    
     if (!result || !Array.isArray(result.items)) {
       throw new Error("Unexpected projects API response format");
     }
+    
+    hasMoreProjects = result.has_more;
+    const currentPage = Math.floor(currentOffset / PROJECTS_PER_PAGE) + 1;
+    projectsPagination.hidden = false;
+    previousProjectsButton.disabled = currentOffset === 0;
+    nextProjectsButton.disabled = !hasMoreProjects;
+
+    projectsPageInfo.textContent = `Page ${currentPage}`
+
 
     if (result.items.length === 0) {
       console.log("4. No projects found");
       projectsEmpty.hidden = false;
+      projectsPagination.hidden = true;
       return;
     }
 
@@ -157,7 +183,9 @@ async function loadProjects() {
   }
 }
 
+//this brings out the details of the project when a project is selected
 async function openProjectDetails(projectID) {
+  selectedProjectId = projectID
   projectDetailsError.hidden = true;
   //clear details from any previously selected proejcts
   detailProjectName.textContent = "";
@@ -183,6 +211,7 @@ async function openProjectDetails(projectID) {
   }
 }
 
+//this create the project form by POSTing the deatils
 projectForm.addEventListener("submit", async(event)=> {
   console.log("CREATE PROJECT FORM SUBMITTED");
   event.preventDefault();
@@ -207,6 +236,7 @@ projectForm.addEventListener("submit", async(event)=> {
     projectForm.reset();
     projectFormSuccess.textContent = "Project created successfully!";
     projectFormSuccess.hidden = false;
+    currentOffset = 0;
     await loadProjects();
   }catch (error){
     projectFormError.textContent = error.message;
@@ -217,6 +247,7 @@ projectForm.addEventListener("submit", async(event)=> {
   }
 });
 
+//to logout
 logoutButton.addEventListener("click", () => {
   logout();
 
@@ -253,6 +284,121 @@ backToProjects.addEventListener("click", () => {
   projectDetailsError.hidden = true;
 });
 
+//edit project button
+editProjectButton.addEventListener("click", ()=>{
+  //populate the form with the current project details
+  editProjectName.value = detailProjectName.textContent;
+  editProjectDescription.value =
+  detailProjectDescription.textContent === "No description provided."
+    ? ""
+    : detailProjectDescription.textContent;
+  
+  //clear previous messages
+  editProjectError.hidden = true;
+  editProjectSuccess.hidden = true;
+  
+  //switch from details to view to edit
+  editProjectForm.hidden = false;
+  editProjectButton.hidden = true;
+});
+
+//submiting edit project details using patch
+editProjectForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  editProjectError.hidden = true;
+  editProjectSuccess.hidden = true;
+
+  editProjectSubmit.disabled = true;
+  editProjectSubmit.textContent = "Saving changes....";
+
+  const name = editProjectName.value.trim();
+  const description = editProjectDescription.value.trim();
+
+  try {
+    await request(`/api/v1/projects/${selectedProjectId}`,{
+      method: "PATCH",
+      body: {
+        name: name,
+        description: description || null,
+      },
+    });
+    editProjectSuccess.textContent = "Project chnages saved successfullt!";
+    editProjectSuccess.hidden = false;
+
+    editProjectForm.hidden = true;
+    editProjectButton.hidden = false;
+
+    await openProjectDetails(selectedProjectId);
+  } catch (error) {
+    editProjectError.textContent = error.message;
+    editProjectError.hidden = false;
+  } finally {
+    editProjectSubmit.disabled = false;
+    editProjectSubmit.textContent = "Save Chnages";
+  }
+});
+
+
+//cancel project chnages
+cancelEditProject.addEventListener("click", () => {
+  editProjectForm.hidden = true;
+  editProjectButton.hidden = false;
+
+  editProjectForm.reset();
+
+  editProjectError.hidden = true;
+  editProjectSuccess.hidden = true;
+});
+
+//delete projects 
+deleteProjectButton.addEventListener("click", async() => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this project? This will also delete all its tasks."
+  );
+  
+  if (!confirmed) {
+    return;
+  }
+  deleteProjectButton.disabled = true;
+  deleteProjectButton.textContent = "Deleting...";
+  try{
+    await request(`/api/v1/projects/${selectedProjectId}`,{
+      method: "DELETE",
+    });
+    selectedProjectId = null;
+
+    projectDetailsSection.hidden = true;
+    projectsSection.hidden = false;
+
+    currentOffset = 0;
+    await loadProjects();
+  } catch (error) {
+    projectDetailsError.textContent = error.message;
+    projectDetailsError.hidden = false;
+  } finally {
+    deleteProjectButton.disabled = false;
+    deleteProjectButton.textContent = "Delete project";
+  }
+});
+
+//pagination eventlisteners
+previousProjectsButton.addEventListener("click", async () => {
+  if (currentOffset === 0) {
+    return;
+  }
+  currentOffset -= PROJECTS_PER_PAGE;
+  await loadProjects();
+});
+
+nextProjectsButton.addEventListener("click", async () => {
+  if (!hasMoreProjects) {
+    return;
+  }
+  currentOffset += PROJECTS_PER_PAGE;
+  await loadProjects();
+});
+
+//api checkpoint
 async function verifyConnection() {
   retryButton.disabled = true;
   errorMessage.hidden = true;

@@ -95,6 +95,11 @@
           <p id="projects-error" class="error-message" role="alert" hidden></p>
           <p id="projects-empty" hidden>You don't have any projects yet.</p>
           <div id="projects-list"></div>
+          <div id="projects-pagination" hidden>
+            <button id="previous-projects" tyoe="button">Previous</button>
+            <span id="projects-page-info"></span>
+            <button id="next-projects" type="button">Next</button>
+          </div>
         </section>
         <section id="project-details-section" hidden aria-labelledby="project-details-title">
           <button id="back-to-projects" type="button">&larr; Back to Projects</button>
@@ -110,8 +115,34 @@
             <dt>Last Updated</dt>
             <dd id="detail-project-updated"></dd>
           </dl>
+          <button id="edit-project-button" type="button">Edit Project</button>
+          <form id="edit-project-form" hidden>
+            <h3>Edit Project</h3>
+            <div class="form-group">
+              <label for="edit-project-name">Project Name</label>
+              <input
+              type="text"
+              id="edit-project-name"
+              name="name"
+              maxlength="150"
+              required>
+            </div>
+            <div class="form-group">
+              <label for="edit-project-description">Description</label>
+              <textarea
+              type="text"
+              id="edit-project-description"
+              name="description"
+              ></textarea>
+            </div>
+            <p id="edit-project-error" class="error-message" role="alert" hidden></p>
+            <p id="edit-project-success" role="status" hidden></p>
+            <button id="edit-project-submit" type="submit">Save Changes</button>
+            <button id="cancel-edit-project" type="button">Cancel Changes</button>
+          </form>
           <p id="project-details-error" class="error-message" role="alert" hidden></p>
         </section>
+        <button id="delete-project-button" type="button">Delete Project</button>
         <button id="logout-button" type="button">Logout</button>
       </section>
 
