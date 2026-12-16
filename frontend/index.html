@@ -57,7 +57,7 @@
           required
           >
           <p id="login-error" class="error-message" role="alert" hidden></p>
-          <button type="submit" id="login-submit">Login</button>
+          <button type="submit" id="login-submit" class="button">Login</button>
         </form>
         <p id="login-success" role="status" hidden></p>
         <p>Don't have an account?
@@ -89,20 +89,20 @@
             </div>
             <p id="project-form-error" class="error-message" role="alert" hidden></p>
             <p id="project-form-success" role="status" hidden></p>
-            <button id="project-submit" type="submit">Create Project</button>
+            <button id="project-submit" type="submit" class="button">Create Project</button>
           </form>
           <p id="projects-loading" role="status" hidden>Loading projects...</p>
           <p id="projects-error" class="error-message" role="alert" hidden></p>
           <p id="projects-empty" hidden>You don't have any projects yet.</p>
           <div id="projects-list"></div>
           <div id="projects-pagination" hidden>
-            <button id="previous-projects" tyoe="button">Previous</button>
+            <button id="previous-projects" type="button" class="button button-secondary">Previous</button>
             <span id="projects-page-info"></span>
-            <button id="next-projects" type="button">Next</button>
+            <button id="next-projects" type="button" class="button button-secondary">Next</button>
           </div>
         </section>
         <section id="project-details-section" hidden aria-labelledby="project-details-title">
-          <button id="back-to-projects" type="button">&larr; Back to Projects</button>
+          <button id="back-to-projects" type="button" class="button button-secondary">&larr; Back to Projects</button>
           <h2 id="project-details-title">Project Details</h2>
           <h3 id="detail-project-name"></h3>
 
@@ -130,23 +130,22 @@
             <div class="form-group">
               <label for="edit-project-description">Description</label>
               <textarea
-              type="text"
               id="edit-project-description"
               name="description"
               ></textarea>
             </div>
             <p id="edit-project-error" class="error-message" role="alert" hidden></p>
             <p id="edit-project-success" role="status" hidden></p>
-            <button id="edit-project-submit" type="submit">Save Changes</button>
-            <button id="cancel-edit-project" type="button">Cancel Changes</button>
+            <button id="edit-project-submit" type="submit" class="button">Save Changes</button>
+            <button id="cancel-edit-project" type="button" class="button button-secondary">Cancel Changes</button>
           </form>
           <p id="project-details-error" class="error-message" role="alert" hidden></p>
         </section>
-        <button id="delete-project-button" type="button">Delete Project</button>
-        <button id="logout-button" type="button">Logout</button>
+        <button id="delete-project-button" type="button" class="button button-danger">Delete Project</button>
+        <button id="logout-button" type="button" class="button button-secondary">Logout</button>
       </section>
 
-      <section id="register-section" hidden>
+      <section id="register-section" class="panel" hidden>
         <h2 id="register-title">Welcome! Create an Account</h2>
         <form id="register-form">
           <label for="register-name">Display Name</label>
@@ -176,7 +175,9 @@
           autocomplete="new-password"
           required
           >
-          <button type="submit" id="register-submit">Register User</button>
+          <p id="register-error" class="error-message" role="alert" hidden></p>
+          <p id="register-success" class="success-message" role="status" hidden></p>
+          <button type="submit" id="register-submit" class="button">Register User</button>
         </form>
         <p id="register-success" role="status" hidden></p>
         <p>Already have an account?
@@ -186,7 +187,7 @@
     <footer class="site-footer">
       <p>Built for indie developers. &copy; 2026 IPMP</p>
       <a 
-      href="https://github.com/nerd-10/indie-project-management-platform" 
+      href="https://github.com/nerd-10" 
       target="_blank" 
       rel="noopener noreferrer" 
       aria-label="IPMP Github repository">

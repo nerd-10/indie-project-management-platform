@@ -21,6 +21,7 @@ const registerName = document.querySelector("#register-name");
 const registerEmail = document.querySelector("#register-email");
 const registerPassword = document.querySelector("#register-password");
 const registerError = document.querySelector("#register-error");
+const registerSuccess = document.querySelector("#register-success")
 const registerSubmit = document.querySelector("#register-submit");
 const showRegister = document.querySelector("#show-register");
 const showLogin = document.querySelector("#show-login");
@@ -274,7 +275,10 @@ showLogin.addEventListener("click", (event) => {
   registerForm.reset()
   registerError.hidden = true;
   registerSection.hidden = true;
+  registerSuccess.hidden = true;
   loginSection.hidden = false;
+  loginError.hidden = true;
+  loginSuccess.hidden = true;
 })
 
 //back to projects
