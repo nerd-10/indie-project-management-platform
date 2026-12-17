@@ -37,6 +37,7 @@ const projectFormError = document.querySelector("#project-form-error");
 const projectFormSuccess = document.querySelector("#project-form-success");
 const projectsSection = document.querySelector("#projects-section");
 const projectDetailsSection = document.querySelector("#project-details-section");
+const projectDetailsActions = document.querySelector("#project-detail-actions");
 const backToProjects = document.querySelector("#back-to-projects");
 const detailProjectName = document.querySelector("#detail-project-name");
 const detailProjectDescription = document.querySelector("#detail-project-description");
@@ -157,21 +158,36 @@ async function loadProjects() {
     }
 
     for (const project of result.items) {
-      const projectElement = document.createElement("article");
-      const projectNameButton = document.createElement("button");
-      const projectDescription = document.createElement("p");
+    const projectElement = document.createElement("article");
+    const projectNameButton = document.createElement("button");
+    const projectDescription = document.createElement("p");
 
-      projectNameButton.type = "button"
-      projectNameButton.textContent = project.name;
-      projectNameButton.addEventListener("click", () => {
-        openProjectDetails(project.id);
-      });
-      projectDescription.textContent =
-        project.description || "No description provided.";
+  // Style the project card
+    projectElement.classList.add("project-card");
 
-      projectElement.append(projectNameButton, projectDescription);
-      projectsList.append(projectElement);
-    }
+  // Project name button
+    projectNameButton.type = "button";
+    projectNameButton.classList.add("project-card-title");
+    projectNameButton.textContent = project.name;
+
+    projectNameButton.setAttribute(
+      "aria-label",
+      `Open project: ${project.name}`
+    );
+
+    projectNameButton.addEventListener("click", () => {
+      openProjectDetails(project.id);
+    });
+
+  // Project description
+    projectDescription.classList.add("project-card-description");
+    projectDescription.textContent =
+      project.description || "No description provided.";
+
+  // Assemble and render card
+    projectElement.append(projectNameButton, projectDescription);
+    projectsList.append(projectElement);
+  }
 
     console.log("4. Projects rendered");
   } catch (error) {
@@ -288,87 +304,95 @@ backToProjects.addEventListener("click", () => {
   projectDetailsError.hidden = true;
 });
 
-//edit project button
-editProjectButton.addEventListener("click", ()=>{
-  //populate the form with the current project details
+// Edit project button
+editProjectButton.addEventListener("click", () => {
+  // Populate the form with current project details
   editProjectName.value = detailProjectName.textContent;
+
   editProjectDescription.value =
-  detailProjectDescription.textContent === "No description provided."
-    ? ""
-    : detailProjectDescription.textContent;
-  
-  //clear previous messages
+    detailProjectDescription.textContent === "No description provided."
+      ? ""
+      : detailProjectDescription.textContent;
+
+  // Hide project actions while editing
+  projectDetailsActions.hidden = true;
+
+  // Clear previous messages
   editProjectError.hidden = true;
   editProjectSuccess.hidden = true;
-  
-  //switch from details to view to edit
-  editProjectForm.hidden = false;
-  editProjectButton.hidden = true;
-});
 
-//submiting edit project details using patch
+  // Show edit form
+  editProjectForm.hidden = false;
+}); 
+
+// Submit edited project details
 editProjectForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+
   editProjectError.hidden = true;
-  editProjectSuccess.hidden = true;
 
   editProjectSubmit.disabled = true;
-  editProjectSubmit.textContent = "Saving changes....";
+  editProjectSubmit.textContent = "Saving changes...";
 
   const name = editProjectName.value.trim();
   const description = editProjectDescription.value.trim();
 
   try {
-    await request(`/api/v1/projects/${selectedProjectId}`,{
+    await request(`/api/v1/projects/${selectedProjectId}`, {
       method: "PATCH",
       body: {
         name: name,
         description: description || null,
       },
     });
-    editProjectSuccess.textContent = "Project chnages saved successfullt!";
-    editProjectSuccess.hidden = false;
 
     editProjectForm.hidden = true;
-    editProjectButton.hidden = false;
+    projectDetailsActions.hidden = false;
 
     await openProjectDetails(selectedProjectId);
+
   } catch (error) {
     editProjectError.textContent = error.message;
     editProjectError.hidden = false;
+
   } finally {
     editProjectSubmit.disabled = false;
-    editProjectSubmit.textContent = "Save Chnages";
+    editProjectSubmit.textContent = "Save Changes";
   }
 });
 
 
-//cancel project chnages
+// Cancel project changes
 cancelEditProject.addEventListener("click", () => {
   editProjectForm.hidden = true;
-  editProjectButton.hidden = false;
-
   editProjectForm.reset();
+
+  projectDetailsActions.hidden = false;
 
   editProjectError.hidden = true;
   editProjectSuccess.hidden = true;
 });
 
-//delete projects 
-deleteProjectButton.addEventListener("click", async() => {
+// Delete project
+deleteProjectButton.addEventListener("click", async () => {
+  projectDetailsError.hidden = true;
+
   const confirmed = window.confirm(
     "Are you sure you want to delete this project? This will also delete all its tasks."
   );
-  
+
   if (!confirmed) {
     return;
   }
+
   deleteProjectButton.disabled = true;
   deleteProjectButton.textContent = "Deleting...";
-  try{
-    await request(`/api/v1/projects/${selectedProjectId}`,{
+
+  try {
+    await request(`/api/v1/projects/${selectedProjectId}`, {
       method: "DELETE",
     });
+
     selectedProjectId = null;
 
     projectDetailsSection.hidden = true;
@@ -376,12 +400,14 @@ deleteProjectButton.addEventListener("click", async() => {
 
     currentOffset = 0;
     await loadProjects();
+
   } catch (error) {
     projectDetailsError.textContent = error.message;
     projectDetailsError.hidden = false;
+
   } finally {
     deleteProjectButton.disabled = false;
-    deleteProjectButton.textContent = "Delete project";
+    deleteProjectButton.textContent = "Delete Project";
   }
 });
 

@@ -65,8 +65,19 @@
       </section>
       
       <section id="dashboard-section" class="panel" aria-labelledby="welcome-message" hidden>
-        <div>
-          <h2 id="welcome-message">Welcome</h2>
+        <div class="dashboard-header">
+          <div>
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h2 id="welcome-message">Welcome</h2>
+          </div>
+          <div class="account-actions">
+            <button 
+              id="logout-button" 
+              type="button" 
+              class="button button-secondary">
+              Logout
+            </button>
+          </div>
         </div>
         <section id="projects-section" aria-labelledby="projects-title">
           <h2 id="projects-title">Your Projects</h2>
@@ -91,9 +102,12 @@
             <p id="project-form-success" role="status" hidden></p>
             <button id="project-submit" type="submit" class="button">Create Project</button>
           </form>
-          <p id="projects-loading" role="status" hidden>Loading projects...</p>
-          <p id="projects-error" class="error-message" role="alert" hidden></p>
-          <p id="projects-empty" hidden>You don't have any projects yet.</p>
+          <p id="projects-loading" class="projects-loading" aria-live="polite" role="status" hidden>Loading projects...</p>
+          <p id="projects-error" class="error-message projects-error" role="alert" hidden></p>
+          <p id="projects-empty" class="prokects-empty" role="status">
+            You don't have any projects yet.
+            <span>Create y0ur first project</span>
+          </p>
           <div id="projects-list"></div>
           <div id="projects-pagination" hidden>
             <button id="previous-projects" type="button" class="button button-secondary">Previous</button>
@@ -115,7 +129,12 @@
             <dt>Last Updated</dt>
             <dd id="detail-project-updated"></dd>
           </dl>
-          <button id="edit-project-button" type="button">Edit Project</button>
+          <!--project actions-->
+          <div id="project-detail-actions" class="project-detail-actions">
+            <button id="edit-project-button" type="button" class="button">Edit Project</button>
+            <button id="delete-project-button" type="button" class="button button-danger">Delete Project</button>
+          </div>
+          <!--edit form-->
           <form id="edit-project-form" hidden>
             <h3>Edit Project</h3>
             <div class="form-group">
@@ -136,13 +155,13 @@
             </div>
             <p id="edit-project-error" class="error-message" role="alert" hidden></p>
             <p id="edit-project-success" role="status" hidden></p>
-            <button id="edit-project-submit" type="submit" class="button">Save Changes</button>
-            <button id="cancel-edit-project" type="button" class="button button-secondary">Cancel Changes</button>
+            <div class="edit-form-actions">
+              <button id="edit-project-submit" type="submit" class="button">Save Changes</button>
+              <button id="cancel-edit-project" type="button" class="button button-secondary">Cancel Changes</button>
+            </div>
           </form>
           <p id="project-details-error" class="error-message" role="alert" hidden></p>
         </section>
-        <button id="delete-project-button" type="button" class="button button-danger">Delete Project</button>
-        <button id="logout-button" type="button" class="button button-secondary">Logout</button>
       </section>
 
       <section id="register-section" class="panel" hidden>
@@ -179,7 +198,6 @@
           <p id="register-success" class="success-message" role="status" hidden></p>
           <button type="submit" id="register-submit" class="button">Register User</button>
         </form>
-        <p id="register-success" role="status" hidden></p>
         <p>Already have an account?
         <a href="#" id="show-login">Login</a></p>
       </section>
