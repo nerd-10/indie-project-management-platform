@@ -104,7 +104,7 @@
           </form>
           <p id="projects-loading" class="projects-loading" aria-live="polite" role="status" hidden>Loading projects...</p>
           <p id="projects-error" class="error-message projects-error" role="alert" hidden></p>
-          <p id="projects-empty" class="prokects-empty" role="status">
+          <p id="projects-empty" class="projects-empty" role="status">
             You don't have any projects yet.
             <span>Create y0ur first project</span>
           </p>
@@ -161,6 +161,57 @@
             </div>
           </form>
           <p id="project-details-error" class="error-message" role="alert" hidden></p>
+          <!-- tasks section-->
+            <section id="tasks-section" aria-labelledby="tasks-title">
+              <div class="tasks-header">
+                <h2 id="tasks-title">Tasks</h2>
+              </div>
+              <form id="task-form">
+                <div class="form-group">
+                  <label for="task-title">Title</label>
+                  <input
+                  type="text"
+                  id="task-title"
+                  name="title"
+                  maxlength="200"
+                  required
+                  placeholder="Enter task title"
+                  >
+                </div>
+                <div class="form-group">
+                  <label for="task-description">Description</label>
+                  <textarea
+                  id="task-description"
+                  name="description"
+                  maxlength="10000"
+                  placeholder="Describe your task"
+                  ></textarea>
+                </div>    
+                <p id="task-form-error" class="error-message" role="alert" hidden></p>
+                <p id="task-form-success" class="success-message" role="status" hidden></p>
+                <button id="task-submit" type="submit" class="button">Create task</button>
+              </form>
+              <!--task feedback-->
+              <p id="tasks-loading" role="status" aria-live="polite" hidden>Loading Tasks_._._</p>
+              <p id="tasks-error" class="error-message" role="alert" hidden></p>
+              <p id="tasks-empty" role="status" hidden>No tasks yet. Create your First task.</p>
+
+              <!--Kanban board-->
+              <div id="tasks-board" class="tasks-board" hidden>
+                <div class="task-column" data-status="todo">
+                  <h3>To Do <span id="todo-count">0</span></h3>
+                  <div id="todo-tasks" class="task-list"></div>
+                </div>
+                <div class="task-column" data-status="in_progress">
+                  <h3>In Progress <span id="in-progress-count">0</span></h3>
+                  <div id="in-progress-tasks" class="task-list"></div>
+                </div>
+                <div class="task-column" data-status="done">
+                  <h3>Done <span id="done-count">0</span></h3>
+                  <div id="done-tasks" class="task-list"></div>
+                </div>
+              </div>
+            </section>
         </section>
       </section>
 

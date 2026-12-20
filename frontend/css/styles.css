@@ -457,6 +457,7 @@ form + p {
 
 .projects-loading::before {
   content: "";
+  display: inline-block;
 
   width: 16px;
   height: 16px;
@@ -530,7 +531,7 @@ form + p {
   font-weight: 600;
 }
 
-#projects-pagiantion .button:disabled {
+#projects-pagination .button:disabled {
   color: #9ca3af;
   background: #f3f4f6;
   border-color: var(--color-border);

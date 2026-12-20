@@ -58,11 +58,30 @@ const projectsPagination = document.querySelector("#projects-pagination");
 const previousProjectsButton = document.querySelector("#previous-projects");
 const nextProjectsButton = document.querySelector("#next-projects");
 const projectsPageInfo = document.querySelector("#projects-page-info")
+const taskForm = document.querySelector("#task-form");
+const taskTitle = document.querySelector("#task-title");
+const taskDescription = document.querySelector("#task-description");
+const taskSubmit = document.querySelector("#task-submit");
+const taskFormError = document.querySelector("#task-form-error");
+const taskFormSuccess = document.querySelector("#task-form-success");
+const tasksLoading = document.querySelector("#tasks-loading");
+const tasksError = document.querySelector("#tasks-error");
+const tasksEmpty = document.querySelector("#tasks-empty");
+const tasksBoard = document.querySelector("#tasks-board");
+const todoTasks = document.querySelector("#todo-tasks");
+const inProgressTasks = document.querySelector("#in-progress-tasks");
+const doneTasks = document.querySelector("#done-tasks");
+const todoCount = document.querySelector("#todo-count");
+const inProgressCount = document.querySelector("#in-progress-count");
+const doneCount = document.querySelector("#done-count");
+
 
 let selectedProjectId = null;
 const PROJECTS_PER_PAGE = 20;
 let currentOffset = 0;
 let hasMoreProjects = false;
+let tasks = [];
+const TASKS_PER_PAGE = 100;
 
 loginForm.addEventListener("submit", async(event)=> {
   event.preventDefault();
@@ -129,6 +148,7 @@ async function loadProjects() {
   projectsLoading.hidden = false;
   projectsError.hidden = true;
   projectsEmpty.hidden = true;
+  projectFormSuccess.hidden = true;
   projectsList.replaceChildren();
   try {
     console.log("2. Sending projects request");
@@ -200,6 +220,144 @@ async function loadProjects() {
   }
 }
 
+//this brings all the tasks of the projects of the user
+async function loadTasks(projectId) {
+  tasksLoading.hidden = false;
+  tasksError.hidden = true;
+  tasksEmpty.hidden = true;
+  tasksBoard.hidden = true;
+
+  tasks = [];
+  const loadedTasks = [];
+  let offset = 0;
+  try {
+    while(true) {
+      const result = await request(
+        `/api/v1/projects/${projectId}/tasks?limit=${TASKS_PER_PAGE}&offset=${offset}`
+      );
+      if (
+        !result ||
+        !Array.isArray(result.items) ||
+        typeof result.has_more !== "boolean"
+      ) {
+        throw new Error("Unexpected tasks API response format");
+      }
+      loadedTasks.push(...result.items);
+      if (!result.has_more) {
+        break;
+      }
+      offset += TASKS_PER_PAGE;
+      if (result.items.length === 0) {
+        throw new Error("Unexpected empty task bacth");
+      }
+    }
+    tasks = loadedTasks;
+    console.log("Tasks loaded:", tasks.length);
+    renderTasks()
+  } catch (error) {
+    console.error("Tasks loading failed", error);
+
+    tasks = [];
+    tasksError.textContent = error.message;
+    tasksError.hidden = false;
+  } finally {
+    tasksLoading.hidden = true;
+  }
+}
+
+function renderTasks() {
+  todoTasks.replaceChildren();
+  inProgressTasks.replaceChildren();
+  doneTasks.replaceChildren();
+  const todo = tasks.filter(task => task.status === "todo");
+  const inProgress = tasks.filter(task => task.status === "in_progress");
+  const done = tasks.filter(task => task.status === "done");
+  todoCount.textContent = todo.length;
+  inProgressCount.textContent = inProgress.length;
+  doneCount.textContent = done.length;
+  
+  if (tasks.length === 0) {
+    tasksBoard.hidden = true;
+    tasksEmpty.hidden = false;
+    return;
+  }
+  tasksBoard.hidden = false;
+  tasksEmpty.hidden = true;
+
+  renderTaskColumn(todo, todoTasks);
+  renderTaskColumn(inProgress, inProgressTasks);
+  renderTaskColumn(done, doneTasks);
+}
+
+function renderTaskColumn(taskItems, container) {
+  for (const task of taskItems) {
+    const card = document.createElement("article");
+    card.classList.add("task-card");
+    const title = document.createElement("h4");
+    title.textContent = task.title;
+    const description = document.createElement("p");
+    description.classList.add("task-card-description");
+    description.textContent = task.description || "No description provided.";
+
+    card.append(title, description);
+    container.append(card);
+  }
+}
+
+taskForm.addEventListener("submit", async (event) => {
+  console.log("TASK FORM SUBMITTED");
+  event.preventDefault();
+  console.log("TASK FORM SUBMITTED");
+  console.log("Selected project ID:", selectedProjectId);
+  console.log("Task title:", taskTitle.value);
+  // Clear previous messages
+  taskFormError.hidden = true;
+  taskFormSuccess.hidden = true;
+
+  // Read form values
+  const title = taskTitle.value.trim();
+  const description = taskDescription.value.trim();
+
+  // Prevent duplicate submissions
+  taskSubmit.disabled = true;
+  taskSubmit.textContent = "Creating...";
+
+  try {
+    console.log("Sending POST request to create task...");
+    const result = await request(
+      `/api/v1/projects/${selectedProjectId}/tasks`,
+      {
+        method: "POST",
+        body: {
+          title: title,
+          description: description || null
+        }
+      }
+    );
+
+    console.log("Task created:", result);
+
+    taskForm.reset();
+
+    taskFormSuccess.textContent = "Task created successfully.";
+    taskFormSuccess.hidden = false;
+
+    // Refresh the Kanban board
+    await loadTasks(selectedProjectId);
+
+  } catch (error) {
+    console.error("Task creation failed:", error);
+
+    taskFormError.textContent = error.message;
+    taskFormError.hidden = false;
+
+  } finally {
+    taskSubmit.disabled = false;
+    taskSubmit.textContent = "Create task";
+  }
+});
+
+
 //this brings out the details of the project when a project is selected
 async function openProjectDetails(projectID) {
   selectedProjectId = projectID
@@ -222,6 +380,7 @@ async function openProjectDetails(projectID) {
     detailProjectId.textContent = project.id;
     detailProjectCreated.textContent = new Date(project.created_at).toLocaleString();
     detailProjectUpdated.textContent = new Date(project.updated_at).toLocaleString();
+    await loadTasks(projectID);
   } catch (error){
     projectDetailsError.textContent = error.message;
     projectDetailsError.hidden = false;
