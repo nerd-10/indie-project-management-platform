@@ -74,6 +74,13 @@ const doneTasks = document.querySelector("#done-tasks");
 const todoCount = document.querySelector("#todo-count");
 const inProgressCount = document.querySelector("#in-progress-count");
 const doneCount = document.querySelector("#done-count");
+const editTaskForm = document.querySelector("#edit-task-form");
+const editTaskTitle = document.querySelector("#edit-task-title");
+const editTaskDescription = document.querySelector("#edit-task-description");
+const editTaskError = document.querySelector("#edit-task-error");
+const editTaskSuccess = document.querySelector("#edit-task-success");
+const editTaskSubmit = document.querySelector("#edit-task-submit");
+const cancelEditTask = document.querySelector("#cancel-edit-task");
 
 
 let selectedProjectId = null;
@@ -81,6 +88,7 @@ const PROJECTS_PER_PAGE = 20;
 let currentOffset = 0;
 let hasMoreProjects = false;
 let tasks = [];
+let selectedTaskId = null;
 const TASKS_PER_PAGE = 100;
 
 loginForm.addEventListener("submit", async(event)=> {
@@ -289,20 +297,88 @@ function renderTasks() {
   renderTaskColumn(done, doneTasks);
 }
 
+
 function renderTaskColumn(taskItems, container) {
   for (const task of taskItems) {
     const card = document.createElement("article");
     card.classList.add("task-card");
+
     const title = document.createElement("h4");
+    title.classList.add("task-card-title");
     title.textContent = task.title;
+
     const description = document.createElement("p");
     description.classList.add("task-card-description");
-    description.textContent = task.description || "No description provided.";
+    description.textContent =
+      task.description || "No description provided.";
 
-    card.append(title, description);
+    // Create actions container
+    const actions = document.createElement("div");
+    actions.classList.add("task-card-actions");
+
+    // Create Edit button
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.classList.add("button", "button-secondary");
+    editButton.textContent = "Edit";
+
+    // Open the edit form for this task
+    editButton.addEventListener("click", () => {
+      openEditTaskForm(task);
+    });
+
+    actions.append(editButton);
+
+    // Assemble task card
+    card.append(title, description, actions);
     container.append(card);
   }
 }
+
+function openEditTaskForm(task) {
+  selectedTaskId = task.id;
+  editTaskTitle.value = task.title;
+  editTaskDescription.value = task.description || "";
+
+  editTaskError.hidden = true;
+  editTaskSuccess.hidden = true;
+  taskForm.hidden = true;
+  editTaskForm.hidden = false;
+}
+
+editTaskForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  editTaskError.hidden = true;
+  editTaskSuccess.hidden = true;
+  editTaskSubmit.disabled = true;
+  editTaskSubmit.textContent = "Saving changes...";
+  
+  const title = editTaskTitle.value.trim();
+  const description = editTaskDescription.value.trim();
+
+  try {
+    await request(
+      `/api/v1/projects/${selectedProjectId}/tasks/${selectedTaskId}`,
+      {
+        method: "PATCH",
+        body: {
+          title: title,
+          description: description || null
+        }
+      }
+    );
+    editTaskForm.hidden = true;
+    taskForm.hidden = false;
+    await loadTasks(selectedProjectId);
+  } catch (error) {
+    console.error("Task update failed");
+    editTaskError.textContent = error.message;
+    editTaskError.hidden = false;
+  } finally {
+    editTaskSubmit.disabled = false;
+    editTaskSubmit.textContent = "Save Changes";
+  }
+});
 
 taskForm.addEventListener("submit", async (event) => {
   console.log("TASK FORM SUBMITTED");

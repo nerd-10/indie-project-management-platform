@@ -191,6 +191,23 @@
                 <p id="task-form-success" class="success-message" role="status" hidden></p>
                 <button id="task-submit" type="submit" class="button">Create task</button>
               </form>
+              <form id="edit-task-form" hidden>
+                <h3>Edit Task</h3>
+                <div class="form-group">
+                  <label for="edit-task-title">Task title</label>
+                  <input type="text" id="edit-task-title" name="title" maxlength="200" required>
+                </div>
+                <div class="form-group">
+                  <label for="edit-task-description">Task Description</label>
+                  <textarea id="edit-task-description" name="description" maxlength="10000"></textarea>
+                </div>
+                <p id="edit-task-error" class="error-message" role="alert" hidden></p>
+                <p id="edit-task-success" class="success-message" role="status" hidden></p>
+                <div class="edit-form-actions">
+                  <button type="submit" id="edit-task-submit" class="button">Save Changes</button>
+                  <button type="button" id="cancel-edit-task" class="button button-secondary">Cancel Changes</button>
+                </div>
+              </form>
               <!--task feedback-->
               <p id="tasks-loading" role="status" aria-live="polite" hidden>Loading Tasks_._._</p>
               <p id="tasks-error" class="error-message" role="alert" hidden></p>
