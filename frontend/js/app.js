@@ -298,6 +298,7 @@ function renderTasks() {
 }
 
 
+
 function renderTaskColumn(taskItems, container) {
   for (const task of taskItems) {
     const card = document.createElement("article");
@@ -312,17 +313,59 @@ function renderTaskColumn(taskItems, container) {
     description.textContent =
       task.description || "No description provided.";
 
-    // Create actions container
+    // Status control
+    const statusGroup = document.createElement("div");
+    statusGroup.classList.add("task-status-group");
+
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = "Status";
+    statusLabel.classList.add("task-status-label");
+
+    const statusSelect = document.createElement("select");
+    statusSelect.classList.add("task-status-select");
+    statusSelect.setAttribute(
+      "aria-label",
+      `Status for task: ${task.title}`
+    );
+
+    const statusOptions = [
+      { value: "todo", label: "To Do" },
+      { value: "in_progress", label: "In Progress" },
+      { value: "done", label: "Done" }
+    ];
+
+    for (const option of statusOptions) {
+      const optionElement = document.createElement("option");
+      optionElement.value = option.value;
+      optionElement.textContent = option.label;
+      statusSelect.append(optionElement);
+    }
+
+    statusSelect.value = task.status;
+
+    // Error feedback for status updates
+    const statusError = document.createElement("p");
+    statusError.classList.add("error-message");
+    statusError.setAttribute("role", "alert");
+    statusError.hidden = true;
+
+    // Handle status changes
+    statusSelect.addEventListener("change", async () => {
+      await updateTaskStatus(task, statusSelect, statusError);
+    });
+
+    statusGroup.append(statusLabel, statusSelect, statusError);
+
+    // Actions container
     const actions = document.createElement("div");
     actions.classList.add("task-card-actions");
 
-    // Create Edit button
+    // Edit button
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.classList.add("button", "button-secondary");
     editButton.textContent = "Edit";
 
-    // Open the edit form for this task
     editButton.addEventListener("click", () => {
       openEditTaskForm(task);
     });
@@ -330,8 +373,50 @@ function renderTaskColumn(taskItems, container) {
     actions.append(editButton);
 
     // Assemble task card
-    card.append(title, description, actions);
+    card.append(title, description, statusGroup, actions);
     container.append(card);
+  }
+}
+
+async function updateTaskStatus(task, statusSelect, statusError) {
+  // Preserve the currently displayed status.
+  const previousStatus = task.status;
+  const newStatus = statusSelect.value;
+
+  // Clear previous error.
+  statusError.hidden = true;
+
+  // Prevent duplicate requests.
+  statusSelect.disabled = true;
+
+  try {
+    const updatedTask = await request(
+      `/api/v1/projects/${selectedProjectId}/tasks/${task.id}`,
+      {
+        method: "PATCH",
+        body: {
+          status: newStatus
+        }
+      }
+    );
+
+    // Update local task state only after API success.
+    task.status = updatedTask.status;
+
+    // Re-render so the task moves to its new column.
+    renderTasks();
+
+  } catch (error) {
+    console.error("Task status update failed:", error);
+
+    // Restore the previously displayed status.
+    statusSelect.value = previousStatus;
+
+    statusError.textContent = error.message;
+    statusError.hidden = false;
+
+  } finally {
+    statusSelect.disabled = false;
   }
 }
 

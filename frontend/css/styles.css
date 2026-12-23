@@ -851,6 +851,41 @@ form + p {
   overflow-wrap: anywhere;
 }
 
+.task-status-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.task-status-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.task-status-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.task-status-select:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.task-status-group .error-message {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 850px) {
   .tasks-board {
     grid-template-columns: 1fr;
