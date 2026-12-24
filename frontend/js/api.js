@@ -13,7 +13,8 @@ let token = null;
 let unauthorizedHandler = () => {};
 
 export function setUnauthorizedHandler(handler) {
-  unauthorizedHandler = typeof handler === "function" ? handler : () => {};
+  unauthorizedHandler =
+    typeof handler === "function" ? handler : () => {};
 }
 
 export function setAccessToken(value) {
@@ -35,14 +36,20 @@ export async function request(path, options = {}) {
     headers = {},
   } = options;
 
+  // Capture the token used by this particular request.
+  const requestToken = token;
+
   const requestHeaders = new Headers(headers);
 
   if (body !== undefined) {
     requestHeaders.set("Content-Type", "application/json");
   }
 
-  if (token) {
-    requestHeaders.set("Authorization", `Bearer ${token}`);
+  if (requestToken) {
+    requestHeaders.set(
+      "Authorization",
+      `Bearer ${requestToken}`
+    );
   }
 
   let response;
@@ -54,7 +61,6 @@ export async function request(path, options = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    // Avoid exposing browser/network internals or credentials in UI messages.
     throw new ApiError(
       "Could not reach the API. Check that the backend is running and that CORS is configured.",
       0
@@ -72,14 +78,23 @@ export async function request(path, options = {}) {
     try {
       payload = await response.json();
     } catch {
-      throw new ApiError("The API returned an unreadable JSON response.", response.status);
+      throw new ApiError(
+        "The API returned an unreadable JSON response.",
+        response.status
+      );
     }
   } else {
     const text = await response.text();
     payload = text ? { detail: text } : null;
   }
 
-  if (response.status === 401) {
+  // Only invalidate the session if this request used
+  // the currently active token.
+  if (
+    response.status === 401 &&
+    requestToken !== null &&
+    token === requestToken
+  ) {
     clearAccessToken();
     unauthorizedHandler();
   }
@@ -96,8 +111,6 @@ export async function request(path, options = {}) {
 }
 
 function extractErrorMessage(payload, status) {
-  // Error response shape is deliberately defensive until runtime schemas
-  // are verified. Do not assume every backend error uses the 422 schema.
   if (typeof payload?.detail === "string") {
     return payload.detail;
   }

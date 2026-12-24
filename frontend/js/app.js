@@ -1,5 +1,5 @@
 import { checkHealth, request } from "./api.js";
-import { login, logout, register } from "./auth.js";
+import { login, logout, register,setSessionExpiredHandler, } from "./auth.js";
 
 const statusText = document.querySelector("#connection-status");
 const indicator = document.querySelector("#connection-indicator");
@@ -82,6 +82,19 @@ const editTaskSuccess = document.querySelector("#edit-task-success");
 const editTaskSubmit = document.querySelector("#edit-task-submit");
 const cancelEditTask = document.querySelector("#cancel-edit-task");
 
+
+function returnToLoginScreen() {
+  loginForm.reset();
+
+  loginError.hidden = true;
+  loginSuccess.hidden = true;
+
+  dashboardSection.hidden = true;
+  loginSection.hidden = false;
+}
+
+// Register the application's response to session expiry.
+setSessionExpiredHandler(returnToLoginScreen);
 
 let selectedProjectId = null;
 const PROJECTS_PER_PAGE = 20;
@@ -584,17 +597,12 @@ projectForm.addEventListener("submit", async(event)=> {
   }
 });
 
-//to logout
+// Manual logout
 logoutButton.addEventListener("click", () => {
   logout();
-
-  loginForm.reset();
-  loginError.hidden = true;
-  loginSuccess.hidden = true;
-
-  dashboardSection.hidden = true;
-  loginSection.hidden = false;
+  returnToLoginScreen();
 });
+
 //for create account
 showRegister.addEventListener("click", (event) => {
   event.preventDefault();

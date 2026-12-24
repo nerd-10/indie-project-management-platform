@@ -1,14 +1,17 @@
-import {
-  request,
-  setAccessToken,
-  clearAccessToken,
-  setUnauthorizedHandler,
-} from "./api.js";
+import {request,setAccessToken,clearAccessToken,setUnauthorizedHandler,} from "./api.js";
 
 let currentUser = null;
+let sessionExpiredHandler = () => {};
 
+export function setSessionExpiredHandler(handler) {
+  sessionExpiredHandler =
+    typeof handler === "function" ? handler : () => {};
+}
+
+// Bridge the API's unauthorized event to the authentication layer.
 setUnauthorizedHandler(() => {
   currentUser = null;
+  sessionExpiredHandler();
 });
 
 export async function login(credentials) {
@@ -18,7 +21,9 @@ export async function login(credentials) {
   });
 
   if (!tokenResponse?.access_token) {
-    throw new Error("The login response did not contain an access token.");
+    throw new Error(
+      "The login response did not contain an access token."
+    );
   }
 
   setAccessToken(tokenResponse.access_token);
