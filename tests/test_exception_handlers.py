@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -84,12 +86,28 @@ def test_validation_error_returns_standard_envelope(client):
     assert response.json()["error"]["details"][0]["field"] == "value"
 
 
-def test_unexpected_error_does_not_expose_internal_details(client):
-    response = client.get("/unexpected")
+def test_unexpected_error_does_not_expose_internal_details(
+    client,
+    caplog,
+):
+    with caplog.at_level(logging.ERROR):
+        response = client.get("/unexpected")
 
     assert response.status_code == 500
-    assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+
+    payload = response.json()
+
+    assert payload["error"]["code"] == "INTERNAL_ERROR"
+    assert payload["error"]["message"] == (
+        "An unexpected server error occurred."
+    )
     assert "Internal database details" not in response.text
+    request_id = payload["error"]["request_id"]
+    assert request_id
+    assert request_id in caplog.text
+    assert "Internal database details" in caplog.text
+    assert "RuntimeError" in caplog.text
+
 
 
 def test_error_request_id_matches_response_header(client):
