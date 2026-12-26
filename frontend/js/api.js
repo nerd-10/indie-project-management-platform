@@ -128,7 +128,3 @@ function extractErrorMessage(payload, status) {
 
   return `Request failed (${status}).`;
 }
-
-export function checkHealth() {
-  return request("/health");
-}

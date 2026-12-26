@@ -160,40 +160,6 @@ h2 {
   line-height: 1.6;
 }
 
-/* ========================================
-   5. API HEALTH PANEL
-======================================== */
-
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  margin: 28px 0;
-  padding: 14px 16px;
-
-  background: #f8f9fb;
-
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
-}
-
-.status-dot {
-  width: 9px;
-  height: 9px;
-  flex: 0 0 auto;
-
-  border-radius: 50%;
-  background: #d97706;
-}
-
-.status-dot.is-online {
-  background: #16a34a;
-}
-
-.status-dot.is-offline {
-  background: #dc2626;
-}
 
 .info-block {
   margin-bottom: 24px;

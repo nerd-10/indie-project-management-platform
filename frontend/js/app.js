@@ -1,10 +1,6 @@
-import { checkHealth, request } from "./api.js";
+import { request } from "./api.js";
 import { login, logout, register,setSessionExpiredHandler, } from "./auth.js";
 
-const statusText = document.querySelector("#connection-status");
-const indicator = document.querySelector("#connection-indicator");
-const errorMessage = document.querySelector("#error-message");
-const retryButton = document.querySelector("#retry-health");
 const loginForm = document.querySelector("#login-form");
 const loginSubmit= document.querySelector("#login-submit")
 const emailInput = document.querySelector("#login-email");
@@ -120,7 +116,6 @@ loginForm.addEventListener("submit", async(event)=> {
   welcomeMessage.textContent = `Welcome, ${user.display_name}!`;
   loginSection.hidden = true;
   dashboardSection.hidden = false;
-  console.log("Login successful. About to load projects.");
   await loadProjects();
   } catch (error){
     loginError.textContent = error.message;
@@ -163,7 +158,6 @@ registerForm.addEventListener("submit", async(event) => {
 
 //this brings all the projects of the user
 async function loadProjects() {
-  console.log("1. loadProjects started");
   projectsSection.hidden = false;
   projectDetailsSection.hidden = true;
   projectsLoading.hidden = false;
@@ -172,12 +166,7 @@ async function loadProjects() {
   projectFormSuccess.hidden = true;
   projectsList.replaceChildren();
   try {
-    console.log("2. Sending projects request");
-
     const result = await request(`/api/v1/projects?limit=${PROJECTS_PER_PAGE}&offset=${currentOffset}`);
-
-    console.log("3. Projects API response:", result);
-    
     if (!result || !Array.isArray(result.items)) {
       throw new Error("Unexpected projects API response format");
     }
@@ -192,7 +181,6 @@ async function loadProjects() {
 
 
     if (result.items.length === 0) {
-      console.log("4. No projects found");
       projectsEmpty.hidden = false;
       projectsPagination.hidden = true;
       return;
@@ -230,14 +218,12 @@ async function loadProjects() {
     projectsList.append(projectElement);
   }
 
-    console.log("4. Projects rendered");
   } catch (error) {
     console.error("Projects loading failed:", error);
     projectsError.textContent = error.message;
     projectsError.hidden = false;
   } finally {
     projectsLoading.hidden = true;
-    console.log("5. Projects loading finished");
   }
 }
 
@@ -273,7 +259,6 @@ async function loadTasks(projectId) {
       }
     }
     tasks = loadedTasks;
-    console.log("Tasks loaded:", tasks.length);
     renderTasks()
   } catch (error) {
     console.error("Tasks loading failed", error);
@@ -479,11 +464,7 @@ editTaskForm.addEventListener("submit", async (event) => {
 });
 
 taskForm.addEventListener("submit", async (event) => {
-  console.log("TASK FORM SUBMITTED");
   event.preventDefault();
-  console.log("TASK FORM SUBMITTED");
-  console.log("Selected project ID:", selectedProjectId);
-  console.log("Task title:", taskTitle.value);
   // Clear previous messages
   taskFormError.hidden = true;
   taskFormSuccess.hidden = true;
@@ -497,7 +478,6 @@ taskForm.addEventListener("submit", async (event) => {
   taskSubmit.textContent = "Creating...";
 
   try {
-    console.log("Sending POST request to create task...");
     const result = await request(
       `/api/v1/projects/${selectedProjectId}/tasks`,
       {
@@ -509,7 +489,6 @@ taskForm.addEventListener("submit", async (event) => {
       }
     );
 
-    console.log("Task created:", result);
 
     taskForm.reset();
 
@@ -563,7 +542,6 @@ async function openProjectDetails(projectID) {
 
 //this create the project form by POSTing the deatils
 projectForm.addEventListener("submit", async(event)=> {
-  console.log("CREATE PROJECT FORM SUBMITTED");
   event.preventDefault();
 
   projectFormError.hidden = true;
@@ -755,27 +733,3 @@ nextProjectsButton.addEventListener("click", async () => {
   currentOffset += PROJECTS_PER_PAGE;
   await loadProjects();
 });
-
-//api checkpoint
-async function verifyConnection() {
-  retryButton.disabled = true;
-  errorMessage.hidden = true;
-  statusText.textContent = "Checking API connection…";
-  indicator.classList.remove("is-online", "is-offline");
-
-  try {
-    const result = await checkHealth();
-    statusText.textContent = `API is reachable (${result?.status ?? "healthy"}).`;
-    indicator.classList.add("is-online");
-  } catch (error) {
-    statusText.textContent = "API connection unavailable.";
-    indicator.classList.add("is-offline");
-    errorMessage.textContent = error.message;
-    errorMessage.hidden = false;
-  } finally {
-    retryButton.disabled = false;
-  }
-}
-
-retryButton.addEventListener("click", verifyConnection);
-verifyConnection();
