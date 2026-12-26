@@ -27,4 +27,7 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-ipmp_backup.dump
+# Database backups
+*.dump
+*.sql
+backups/
