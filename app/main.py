@@ -12,6 +12,7 @@ from app.api.exception_handlers import (
 from app.api.v1.auth import router as auth_router
 from app.api.v1.projects import router as projects_router
 from app.api.v1.tasks import router as tasks_router
+from app.core.config import settings
 from app.core.exceptions import EmailAlreadyRegisteredError
 from app.middleware.request_id import RequestIDMiddleware
 
@@ -23,7 +24,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500"],
+    allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

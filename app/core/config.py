@@ -20,6 +20,10 @@ class Settings(BaseSettings):
         default=15,
         gt=0,
     )
+    cors_origins: list[str] = Field(
+        default=["http://127.0.0.1:5500"],
+    )
+
     @field_validator("jwt_secret_key")
     @classmethod
     def validate_jwt_secret_key(cls, value: SecretStr) -> SecretStr:
