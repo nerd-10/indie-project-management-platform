@@ -72,6 +72,12 @@ jobs:
           createdb --host localhost --username ipmp_test indie_pm_test_db
         env:
           PGPASSWORD: ci_test_password
+    
+      - name: Apply migrations to isolated test database
+        run: .venv-dev/bin/python -m alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg://ipmp_test:ci_test_password@localhost:5432/indie_pm_test_db
+          JWT_SECRET_KEY: ci-only-test-secret-not-for-production-0000000000000000
 
       - name: Run backend tests
         run: .venv-dev/bin/python -m pytest -q
