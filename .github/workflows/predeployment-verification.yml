@@ -1,0 +1,58 @@
+name: Pre-deployment Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Git history secret scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository with Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+  linux-verification:
+    name: Linux dependency and test verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Verify production dependencies
+        run: |
+          python -m venv .venv-prod
+          .venv-prod/bin/python -m pip install -r requirements.txt
+          .venv-prod/bin/python -m pip install --no-deps -e .
+          .venv-prod/bin/python -m pip check
+
+      - name: Verify development dependencies
+        run: |
+          python -m venv .venv-dev
+          .venv-dev/bin/python -m pip install -r requirements-dev.txt
+          .venv-dev/bin/python -m pip install --no-deps -e .
+          .venv-dev/bin/python -m pip check
+
+      - name: Run backend tests
+        run: .venv-dev/bin/python -m pytest -q
+
+      - name: Run Ruff
+        run: .venv-dev/bin/python -m ruff check .
