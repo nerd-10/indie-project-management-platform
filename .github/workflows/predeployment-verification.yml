@@ -1,3 +1,4 @@
+
 name: Pre-deployment Verification
 
 on:
@@ -28,6 +29,21 @@ jobs:
     name: Linux dependency and test verification
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ipmp_test
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: indie_pm_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ipmp_test -d indie_pm_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -51,8 +67,17 @@ jobs:
           .venv-dev/bin/python -m pip install --no-deps -e .
           .venv-dev/bin/python -m pip check
 
+      - name: Create isolated test database
+        run: |
+          createdb --host localhost --username ipmp_test indie_pm_test_db
+        env:
+          PGPASSWORD: ci_test_password
+
       - name: Run backend tests
         run: .venv-dev/bin/python -m pytest -q
+        env:
+          DATABASE_URL: postgresql+psycopg://ipmp_test:ci_test_password@localhost:5432/indie_pm_db
+          JWT_SECRET_KEY: ci-only-test-secret-not-for-production-0000000000000000
 
       - name: Run Ruff
         run: .venv-dev/bin/python -m ruff check .
