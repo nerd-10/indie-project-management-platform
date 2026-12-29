@@ -72,17 +72,41 @@ jobs:
           createdb --host localhost --username ipmp_test indie_pm_test_db
         env:
           PGPASSWORD: ci_test_password
+
+      - name: Configure application database role
+        run: |
+          psql --host localhost --username ipmp_test --dbname postgres \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE indie_pm_app WITH LOGIN PASSWORD 'ci_app_test_password';"
+
+          psql --host localhost --username ipmp_test --dbname indie_pm_db \
+            -v ON_ERROR_STOP=1 \
+            -c "GRANT CONNECT ON DATABASE indie_pm_db TO indie_pm_app;"
+
+          psql --host localhost --username ipmp_test --dbname indie_pm_test_db \
+            -v ON_ERROR_STOP=1 \
+            -c "GRANT CONNECT, CREATE ON DATABASE indie_pm_test_db TO indie_pm_app;"
+
+          psql --host localhost --username ipmp_test --dbname indie_pm_test_db \
+            -v ON_ERROR_STOP=1 \
+            -c "GRANT USAGE, CREATE ON SCHEMA public TO indie_pm_app;"
+
+          psql --host localhost --username ipmp_test --dbname indie_pm_db \
+            -v ON_ERROR_STOP=1 \
+            -c "GRANT USAGE ON SCHEMA public TO indie_pm_app;"    
+        env:
+          PGPASSWORD: ci_test_password
     
       - name: Apply migrations to isolated test database
         run: .venv-dev/bin/python -m alembic upgrade head
         env:
-          DATABASE_URL: postgresql+psycopg://ipmp_test:ci_test_password@localhost:5432/indie_pm_test_db
+          DATABASE_URL: postgresql+psycopg://indie_pm_app:ci_app_test_password@localhost:5432/indie_pm_test_db
           JWT_SECRET_KEY: ci-only-test-secret-not-for-production-0000000000000000
 
       - name: Run backend tests
         run: .venv-dev/bin/python -m pytest -q
         env:
-          DATABASE_URL: postgresql+psycopg://ipmp_test:ci_test_password@localhost:5432/indie_pm_db
+          DATABASE_URL: postgresql+psycopg://indie_pm_app:ci_app_test_password@localhost:5432/indie_pm_db
           JWT_SECRET_KEY: ci-only-test-secret-not-for-production-0000000000000000
 
       - name: Run Ruff
