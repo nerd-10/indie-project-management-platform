@@ -2,11 +2,20 @@ import json
 import os
 import shutil
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import SplitResult, urlsplit
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 FRONTEND_DIR = ROOT_DIR / "frontend"
 OUTPUT_DIR = ROOT_DIR / "dist"
+
+
+def validate_port(parsed_url: SplitResult) -> int | None:
+    try:
+        return parsed_url.port
+    except ValueError as exc:
+        raise SystemExit(
+            "API_BASE_URL contains an invalid port."
+        ) from exc
 
 
 def main() -> None:
@@ -16,10 +25,7 @@ def main() -> None:
         raise SystemExit("API_BASE_URL environment variable is required.")
 
     parsed_url = urlsplit(api_base_url)
-    try:
-        parsed_url.port
-    except ValueError:
-        raise SystemExit("API_BASE_URL contains an invalid port.")
+    validate_port(parsed_url)
 
     if (
         parsed_url.scheme != "https"
