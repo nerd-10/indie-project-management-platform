@@ -1,16 +1,25 @@
+
 # Indie Project Management Platform (IPMP)
 
 A lightweight project management platform designed to help indie game developers organize projects and tasks without the complexity of larger project management tools.
 
 IPMP is a portfolio project built with Python and FastAPI, with a focus on backend engineering fundamentals, REST API design, database management, authentication, authorization, and automated testing.
 
+## Live Demo
+
+**Try IPMP:** https://indie-project-management-platform.pages.dev/
+
+- **Backend API:** https://indie-project-management-platform.onrender.com
+- **API Documentation:** https://indie-project-management-platform.onrender.com/docs
+- **Health Check:** https://indie-project-management-platform.onrender.com/health
+
+**Note:** The backend runs on Render's free tier. After a period of inactivity, the first request may take a little longer while the service starts.
+
 ## Project Status
 
-**MVP implementation completed — local QA and release preparation.**
+**MVP implemented and deployed — production verification in progress.**
 
-The core backend and frontend workflows have been implemented. Automated backend tests are passing, and the PostgreSQL backup and restoration procedure has been tested.
-
-Production deployment has not yet been completed.
+The core backend and frontend workflows are implemented and deployed. Automated backend tests are passing, the production database migration has been applied, and the main production workflows have been manually verified.
 
 ## Features
 
@@ -33,7 +42,7 @@ Production deployment has not yet been completed.
 
 ### Task management
 
-- Create, view, update, and delete tasks.
+- Create, view, and update tasks.
 - Tasks belong to projects.
 - Task status management:
   - `todo`
@@ -168,17 +177,17 @@ indie-project-management-platform/
 |   |   |   +-- projects.py
 |   |   |   +-- tasks.py
 |   |   +-- exception_handlers.py
-|   |
+|
 |   +-- core/
 |   |   +-- config.py
 |   |   +-- exceptions.py
 |   |   +-- rate_limiter.py
 |   |   +-- security.py
-|   |
+|
 |   +-- db/
 |   |   +-- base.py
 |   |   +-- session.py
-|   |
+|
 |   +-- dependencies/
 |   +-- middleware/
 |   +-- models/
@@ -257,7 +266,7 @@ Update `.env` with your PostgreSQL credentials and a secure JWT secret.
 
 Example configuration:
 
-```env
+```dotenv
 DATABASE_URL=postgresql+psycopg://indie_pm_app:your_database_password@localhost:5432/indie_pm_db
 JWT_SECRET_KEY=replace_with_a_secure_random_secret
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES=15
@@ -358,11 +367,17 @@ The API uses the `/api/v1` prefix.
 | GET | `/api/v1/auth/me` | Retrieve the authenticated user |
 | GET | `/health` | Application health check |
 
-Project and task endpoints provide the corresponding CRUD operations and pagination.
+Project and task endpoints provide the corresponding supported operations and pagination.
 
-For the complete request schemas, response formats, and available operations, use the interactive documentation:
+For local development, use the interactive documentation at:
 
-`http://127.0.0.1:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
+
+For the deployed API, use:
+
+https://indie-project-management-platform.onrender.com/docs
 
 Protected endpoints require a valid JWT bearer token.
 
@@ -447,6 +462,7 @@ The current MVP intentionally focuses on the essential workflows for individual 
 
 The following features are outside the current scope:
 
+- Individual task deletion.
 - Team collaboration and role management.
 - Task assignment.
 - Comments and discussions.
@@ -456,7 +472,6 @@ The following features are outside the current scope:
 - Activity history.
 - Advanced analytics.
 - Distributed rate limiting.
-- Production deployment.
 
 These features can be considered in future iterations when justified by actual user needs.
 
@@ -464,12 +479,11 @@ These features can be considered in future iterations when justified by actual u
 
 Potential improvements after MVP release include:
 
-- Production deployment and environment hardening.
 - Expanded browser and end-to-end testing.
 - Improved frontend accessibility and responsive behavior.
+- Further production hardening and operational monitoring.
 - Team collaboration and basic roles.
 - Task assignment and comments.
-- More comprehensive operational logging and monitoring.
 
 ## Author and Repository
 
